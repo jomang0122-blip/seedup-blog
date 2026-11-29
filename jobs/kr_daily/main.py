@@ -236,6 +236,11 @@ def build_kr_holiday_post(today_d) -> dict:
 
 
 def run(dry_run: bool = False, date: str = None, force: bool = False):
+    from shared.utils import publish_paused
+    _pause = publish_paused("kr_daily")
+    if _pause and not force:
+        log(f"[일시 중단] kr_daily 발행 중단 상태 — 사유: {_pause} (data/publish_pause.json). 글 생성·발행 없이 정상 종료")
+        return
     log("=" * 50)
     log(f"SeedUP 국내증시 데일리  {'[DRY-RUN]' if dry_run else '[LIVE]'}")
     log("=" * 50)

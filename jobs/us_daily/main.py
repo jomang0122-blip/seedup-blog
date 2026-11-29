@@ -209,6 +209,11 @@ def save_log(data: dict, post: dict, result: dict, kst_date: str, validation_iss
 
 
 def run(dry_run: bool = False, force: bool = False):
+    from shared.utils import publish_paused
+    _pause = publish_paused("us_daily")
+    if _pause and not force:
+        log(f"[일시 중단] us_daily 발행 중단 상태 — 사유: {_pause} (data/publish_pause.json). 글 생성·발행 없이 정상 종료")
+        return
     kst_now = datetime.now(KST)
     kst_date = kst_now.strftime("%Y-%m-%d")
 

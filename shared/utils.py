@@ -584,3 +584,21 @@ def insert_prices(content: str, prices: dict, region_start: str, region_ends: tu
         seg, n = pat.subn(lambda m: m.group(1) + (m.group(2) or '') + ' ' + fmt(price) + ' ' + m.group(4), seg)
         count += n
     return content[:start] + seg + content[end:], count
+
+
+def publish_paused(job: str) -> str:
+    """data/publish_pause.json에 이 job이 들어 있으면 중단 사유를, 아니면 빈 문자열을 돌려준다(2026-11-29).
+
+    애드센스 승인을 위해 자동 시황 글 발행을 일시 중단하는 스위치. 글 생성(API 비용)·발행을 하지 않고
+    정상 종료해야 한다 — kr_daily가 성공으로 끝나야 시장 현황판 오후 갱신(workflow_run)이 이어지기 때문.
+    다시 켤 때는 JSON의 paused 목록에서 job을 빼면 된다."""
+    import json, os
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "publish_pause.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except (OSError, ValueError):
+        return ""
+    if job in cfg.get("paused", []):
+        return cfg.get("reason", "일시 중단")
+    return ""

@@ -1,0 +1,12 @@
+{
+  "paused": [
+    "kr_daily",
+    "us_daily",
+    "kr_weekly",
+    "us_weekly",
+    "kr_monthly"
+  ],
+  "since": "2026-11-29",
+  "reason": "애드센스 승인 준비 — 구글 수집량(하루 약 4회)을 클래스·연재로 모으기 위해 자동 시황 글 일시 중단(총괄 결정)",
+  "resume_note": "다시 켜려면 paused 목록에서 job을 빼고 push. 기존 비공개 글 복구는 데일리비공개_백업 파일 참고"
+}
