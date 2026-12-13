@@ -1,7 +1,7 @@
 {
   "meta": {
     "total": 92,
-    "published_count": 61,
+    "published_count": 62,
     "last_updated": "2026-12-13"
   },
   "topics": [
@@ -1349,9 +1349,9 @@
         "ISA 만기 자금을 연금계좌로 이전하면 이전 금액의 일부에 대해 추가 세액공제를 받을 수 있어, 두 계좌를 연계해 활용하는 전략도 가능하다",
         "세 계좌 모두 한도·인출 조건·세금 혜택이 다르므로, 자신의 자금 목적(단기·중기·노후)에 맞춰 배분하는 것이 핵심이다"
       ],
-      "published": false,
-      "published_at": null,
-      "post_url": null,
+      "published": true,
+      "published_at": "2026-12-13",
+      "post_url": "https://www.seedup-invest.com/2026/12/3-isa-vs-vs-irp.html",
       "format": "실전가이드형"
     },
     {
