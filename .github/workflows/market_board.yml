@@ -106,6 +106,7 @@ jobs:
           git add data/board/board_lab.json || true
           git add data/board/breadth_hist.csv || true
           git add data/board/fg_hist.csv || true
+          git add data/board/krx_official || true   # 거래소 공식 종가 하루 한 파일 (official.py, 12-15)
           git add data/board/page.json || true
           git add data/board/summary.json || true   # 홈 화면 요약 상자가 읽는 자료
           if git diff --staged --quiet; then

@@ -66,7 +66,7 @@ def _sise(ticker, start):
             req = urllib.request.Request(SISE_URL % (ticker, start), headers={"User-Agent": "Mozilla/5.0"})
             raw = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore").strip()
             rows = ast.literal_eval(raw)[1:]
-            return ticker, [(pd.Timestamp(r[0]), float(r[4]), float(r[5])) for r in rows if r[4]]
+            return ticker, [(pd.Timestamp(r[0]), float(r[1]), float(r[4]), float(r[5])) for r in rows if r[4]]   # 12-15: 시가 추가(공식 종가 배율용)
         except Exception as e:
             err = str(e)
             time.sleep(1 + k)
@@ -74,7 +74,8 @@ def _sise(ticker, start):
 
 
 def fetch_prices(tickers, start, workers=8):
-    """전 종목 종가·거래량 (date, ticker, close, volume). 오늘 날짜는 뺀다.
+    """전 종목 시가·종가·거래량 (date, ticker, open, close, volume). 오늘 날짜는 뺀다.
+    12-15: 시가 추가 — official.apply()가 수정주가 배율(네이버 시가 ÷ 거래소 시가)을 구하는 데 쓴다.
     반환: (DataFrame, 실패 종목 목록)"""
     rows, fail = [], []
     cut = today_kst()
@@ -83,8 +84,8 @@ def fetch_prices(tickers, start, workers=8):
             if isinstance(r, str):
                 fail.append(tk)
                 continue
-            rows.extend((d, tk, c, v) for d, c, v in r if d < cut)
-    df = pd.DataFrame(rows, columns=["date", "ticker", "close", "volume"])
+            rows.extend((d, tk, o, c, v) for d, o, c, v in r if d < cut)
+    df = pd.DataFrame(rows, columns=["date", "ticker", "open", "close", "volume"])
     return df, fail
 
 

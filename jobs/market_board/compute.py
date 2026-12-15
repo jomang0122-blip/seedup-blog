@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import collect as C       # noqa: E402
 import indicators as I    # noqa: E402
+import official as O      # noqa: E402  (12-15: 거래소 공식 종가)
 
 DATA = HERE.parent.parent / "data" / "board"
 OUT = DATA / "board_lab.json"
@@ -104,6 +105,17 @@ def run(save=True, trim_days=0):
             raise RuntimeError(f"주가 조회 실패 {len(pfail)}종목 > {MAX_FAIL_RATIO:.0%} — 시장 폭 계산 안 함")
         chk = C.check_two_sources(px)
         basis["두 출처 대조"] = f"{len(chk)}건 모두 0.1% 이내 (기준 3종목 vs FinanceDataReader)"
+        # 12-15: 네이버 종가는 9/14부터 81% 행에서 거래소 공식 종가와 다름 → 공식값으로 바꾼 뒤 계산(official.py)
+        try:
+            sy = O.sync(save=save, keep=uni + [C.LEV_ETF, C.INV_ETF])
+            px, oinfo = O.apply(px)
+            oinfo["새로 받은 날"] = sy["새 날짜"]
+            if sy["보류"]:
+                oinfo["보류"] = sy["보류"]
+            basis["공식 종가"] = oinfo
+            say(f"      공식 종가: {oinfo['바뀐 행']}행 바꿈 · 새 날짜 {[d for d, _ in sy['새 날짜']]} · 보류 {sy['보류']}")
+        except Exception as e:
+            fails.append(f"공식 종가: {str(e)[:120]} — 네이버 종가로 계산")
         etf, clipped = C.unclip_volume(px[px["ticker"].isin([C.LEV_ETF, C.INV_ETF])])
         if clipped:
             basis["거래량 잘림"] = f"{', '.join(clipped)} — 실제 값을 못 받아 하락베팅수요를 빼고 평균, 나오면 다시 계산"
