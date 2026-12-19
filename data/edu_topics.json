@@ -1,8 +1,8 @@
 {
   "meta": {
     "total": 92,
-    "published_count": 62,
-    "last_updated": "2026-12-13"
+    "published_count": 63,
+    "last_updated": "2026-12-19"
   },
   "topics": [
     {
@@ -1371,9 +1371,9 @@
         "단기 매매자도 상위 시간대의 추세 방향을 먼저 확인한 뒤 하위 시간대에서 구체적 진입 타이밍을 잡는 것이 일반적인 원칙이다",
         "시간대가 다르면 같은 지표(이동평균선·RSI 등)도 신호가 다르게 나타날 수 있어, 여러 시간대의 신호가 같은 방향일 때 신뢰도가 높아진다"
       ],
-      "published": false,
-      "published_at": null,
-      "post_url": null,
+      "published": true,
+      "published_at": "2026-12-19",
+      "post_url": "https://www.seedup-invest.com/2026/12/blog-post_19.html",
       "format": "전략활용형"
     },
     {
