@@ -130,38 +130,56 @@ def breadth_sentence(b, kospi_chg):
                 "고, 코스피는 지수와 평균 종목의 흐름이 비슷했습니다.")
 
 
-def sec_breadth(d):
-    b = d.get("breadth") or {}
-    if not b:
+def breadth_source(lab, daily):
+    """체력 표 자료 — 아침 랩 계산(전날 확정 종가)이 정본(12-19부터). 없으면 국내 데일리 기록을 쓰되
+    그 기록 날짜가 지수 날짜와 같을 때만(11/27 기록이 12/18 지수와 나란히 나간 사고 재발 방지).
+    반환: (날짜, {시장: 수치(idx_chg 포함)}, {날짜: {시장: 상승 비율}}, 출처) 또는 None"""
+    bd = (lab or {}).get("breadth_daily")
+    if bd and bd.get("markets"):
+        return bd["date"], bd["markets"], bd.get("recent") or {}, "lab"
+    b = (daily or {}).get("breadth") or {}
+    if b and daily.get("breadth_date") == daily.get("asof"):
+        mk = {m: {**v, "idx_chg": s_[-1]["chg"]} for m, v in b.items()
+              for s_ in [daily["kospi" if m == "KOSPI" else "kosdaq"]]}
+        rec = {d: {m: v["up_ratio"] for m, v in day.items()} for d, day in (daily.get("breadth_recent") or {}).items()}
+        return daily["asof"], mk, rec, "daily"
+    return None
+
+
+def sec_breadth(lab, daily):
+    src = breadth_source(lab, daily)
+    if not src:
         return ""
-    idx = {"KOSPI": d["kospi"][-1]["chg"], "KOSDAQ": d["kosdaq"][-1]["chg"]}
+    day, b, rec, origin = src
     rows = ""
     for name in ("KOSPI", "KOSDAQ"):
         m = b.get(name)
         if not m:
             continue
         upw, dnw = m["up"] / m["total"] * 100, m["down"] / m["total"] * 100
+        t10 = f'{m["top10_share"]:.1f}%' if m.get("top10_share") is not None else "-"
         rows += (f'<tr><th>{name}</th><td><div class="ud"><i style="width:{upw:.1f}%;background:{POS}"></i>'
                  f'<i style="width:{100 - upw - dnw:.1f}%;background:var(--bg3)"></i><i style="width:{dnw:.1f}%;background:{NEG}"></i></div>'
                  f'<small>{m["up"]:,} / {m["flat"]:,} / {m["down"]:,}</small></td>'
-                 f'<td><b>{m["up_ratio"]:.1f}%</b></td><td>{m.get("top10_share", 0):.1f}%</td>'
-                 f'<td>{signed(m["avg_chg"])} / {signed(idx[name])}</td></tr>')
-    rec = d.get("breadth_recent") or {}
+                 f'<td><b>{m["up_ratio"]:.1f}%</b></td><td>{t10}</td>'
+                 f'<td>{signed(m["avg_chg"])} / {signed(m.get("idx_chg"))}</td></tr>')
     trend = ""
     if len(rec) >= 5:
         ds = sorted(rec)
         tr = ""
         for name in ("KOSPI", "KOSDAQ"):
-            vals = [rec[x][name]["up_ratio"] for x in ds if name in rec[x]]
+            vals = [rec[x][name] for x in ds if name in rec[x]]
             if len(vals) == len(ds):
                 tr += f'<div class="tile"><div class="tl">{name} 상승 비율<span>최근 {len(ds)}거래일</span></div>{chart(ds, vals, "%", 44, label=name + " 상승 비율")}</div>'
         trend = f'<div class="tiles" style="margin-top:10px">{tr}</div>'
-    note_trend = "" if trend else f" 일별 추이 그래프는 기록이 5거래일 이상 쌓이면 이 자리에 붙습니다({md(min(rec)) if rec else '10/28'} 기록 시작)."
-    return (f'<section><h3>시장 내부 체력 {badge("장 마감 후")}</h3><div class="tw"><table><thead><tr><th>구분</th>'
-            f'<th class="l">상승 / 보합 / 하락 종목</th><th>상승 비율</th><th>상위10 거래대금 비중</th><th>평균 종목 / 지수</th></tr></thead>'
-            f'<tbody>{rows}</tbody></table></div><p class="say">{breadth_sentence(b, idx["KOSPI"])}</p>{trend}'
-            f'<p class="note">보통주 기준(ETF·우선주·거래 없는 종목 제외). 평균 종목은 단순평균, 지수는 시가총액 가중입니다. '
-            f'거래대금 비중은 시장별 실제 거래대금 기준이라 아래 시장 지표의 "거래대금 집중도"(두 시장 합산)와 다릅니다.{note_trend}</p></section>')
+    kospi_idx = (b.get("KOSPI") or {}).get("idx_chg")
+    amt_note = ("거래대금 비중은 시장별 종가 × 거래량 기준" if origin == "lab" else "거래대금 비중은 시장별 실제 거래대금 기준")
+    return (f'<section><h3>시장 내부 체력 <span class="sub" style="margin:0">{md(day)} 확정 종가</span> {badge("다음 날 아침" if origin == "lab" else "장 마감 후")}</h3>'
+            f'<div class="tw"><table><thead><tr><th>구분</th>'
+            f'<th class="l">상승 / 보합 / 하락 종목</th><th>상승 비율</th><th>상위10 거래대금 비중</th><th>평균 종목 / 지수<br><span style="font-weight:400">({md(day)} 등락)</span></th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div><p class="say">{breadth_sentence(b, kospi_idx)}</p>{trend}'
+            f'<p class="note">보통주 기준(ETF·우선주·그날 거래 없는 종목 제외). 평균 종목은 단순평균, 지수는 시가총액 가중이며 둘 다 {md(day)} 하루 등락입니다. '
+            f'{amt_note}이라 아래 시장 지표의 "거래대금 집중도"(두 시장 합산)와 다릅니다.</p></section>')
 
 
 def sec_sectors(d):
@@ -375,9 +393,13 @@ def summary(lab, daily):
     if daily:
         out["index"] = [{"name": n, "close": s[-1]["close"], "chg": s[-1]["chg"], "date": s[-1]["date"]}
                         for n, s in (("KOSPI", daily["kospi"]), ("KOSDAQ", daily["kosdaq"]))]
-        b = daily.get("breadth") or {}
-        out["breadth"] = {n: b[n]["up_ratio"] for n in ("KOSPI", "KOSDAQ") if n in b}
         out["daily_asof"] = daily["asof"]
+    # 가젯은 이 비율을 '지수 · (daily_asof) 종가' 상자 안에 보여 준다 — 날짜가 같을 때만 넘긴다(12-19 사고:
+    # 11/27 비율이 12/18 지수 옆에 나감). 날짜가 다르면 가젯이 그 줄을 그리지 않는다.
+    src = breadth_source(lab, daily)
+    if daily and src and src[0] == daily["asof"]:
+        out["breadth"] = {n: v["up_ratio"] for n, v in src[1].items()}
+        out["breadth_date"] = src[0]
     return out
 
 
@@ -396,7 +418,7 @@ def render(lab, daily, latest_daily_url=None):
     if lab:   # 공포탐욕지수를 맨 위에 (2026-10-28 총괄 요청)
         parts += [sec_fg(lab), sec_now(lab)]
     if daily:
-        parts += [sec_index(daily), sec_breadth(daily), sec_sectors(daily), sec_mcap(daily)]
+        parts += [sec_index(daily), sec_breadth(lab, daily), sec_sectors(daily), sec_mcap(daily)]
     if lab:
         parts += [sec_chips(lab), sec_cards(lab)]
     parts += [sec_terms(), links(latest_daily_url), "</div>"]

@@ -214,3 +214,39 @@ def refresh_recent(hist: pd.DataFrame, fresh: pd.DataFrame, col, days=FG_REFRESH
     out = hist.copy()
     out.loc[new.index, col] = new
     return out
+
+
+# ── 시장 내부 체력 (시장별 하루치 상승·하락) ─────────────────────
+# 2026-12-19: 전에는 국내 데일리가 16:30에 남긴 기록(kr_breadth_log.json)을 썼는데, 데일리가 11/29부터
+# 일시 중단되자 표가 11/27 값에 멈춘 채 12/18 지수와 나란히 비교됐다(틀린 해석이 3주 공개). 이제 아침 랩
+# 계산의 전날 확정 종가로 직접 만든다 — 데일리 중단과 무관하고, 16시 이후 시간외 값이 섞이는 문제도 없다.
+PREF_RE = r".*우[BC]?$"   # 우선주 (국내 데일리 _clean_stock_df와 같은 기준)
+
+
+def market_breadth(close, volume, market_of, idx_chg, days=20):
+    """보통주(ETF·우선주·그날 거래 없는 종목 제외)의 시장별 상승·하락 종목 수.
+    market_of: {종목코드: 'KOSPI'|'KOSDAQ'} (우선주는 미리 뺀 것), idx_chg: {시장: 등락률% Series}.
+    거래대금 비중은 종가 × 거래량(데일리 표의 실제 거래대금과 조금 다를 수 있음).
+    반환: {'date', 'markets': {시장: {...}}, 'recent': {날짜: {시장: 상승 비율}}}"""
+    chg = close.pct_change() * 100
+    traded = volume > 0
+    out = {}
+    for d in chg.index[-days:]:
+        day = {}
+        for m in ("KOSPI", "KOSDAQ"):
+            cols = [t for t in chg.columns if market_of.get(t) == m]
+            c = chg.loc[d, cols][traded.loc[d, cols] & chg.loc[d, cols].notna()]
+            if c.empty:
+                continue
+            up, down = int((c > 0).sum()), int((c < 0).sum())
+            amt = (close.loc[d, c.index] * volume.loc[d, c.index]).fillna(0)
+            ic = idx_chg.get(m)
+            day[m] = {"up": up, "down": down, "flat": int(len(c)) - up - down, "total": int(len(c)),
+                      "up_ratio": round(up / len(c) * 100, 1), "avg_chg": round(float(c.mean()), 2),
+                      "top10_share": round(float(amt.nlargest(10).sum() / amt.sum() * 100), 1) if amt.sum() > 0 else None,
+                      "idx_chg": round(float(ic.loc[d]), 2) if ic is not None and d in ic.index and ic.loc[d] == ic.loc[d] else None}
+        if day:
+            out[_dates([d])[0]] = day
+    last = max(out) if out else None
+    return {"date": last, "markets": out.get(last, {}),
+            "recent": {d: {m: v["up_ratio"] for m, v in day.items()} for d, day in out.items()}}

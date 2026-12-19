@@ -95,6 +95,7 @@ def run(save=True, trim_days=0):
     if trim_days:
         bh, fh = bh.iloc[:-trim_days], fh.iloc[:-trim_days]
     new_b, new_f = [], []
+    breadth_daily = None
     try:
         uni = pd.read_csv(DATA / "universe.csv", dtype=str)["ticker"].tolist()
         start = (C.today_kst() - pd.Timedelta(days=PRICE_DAYS)).strftime("%Y%m%d")
@@ -122,6 +123,13 @@ def run(save=True, trim_days=0):
         st = px[px["ticker"].isin(uni)]
         close = st.pivot_table(index="date", columns="ticker", values="close", aggfunc="last").sort_index()
         volume = st.pivot_table(index="date", columns="ticker", values="volume", aggfunc="last").sort_index()
+        try:   # 시장 내부 체력(시장별 상승·하락) — 12-19부터 데일리 기록 대신 여기서 계산
+            breadth_daily = daily_breadth(close, volume, fdr_panel)
+            md_ = breadth_daily["markets"]
+            say(f"      시장 내부 체력 {breadth_daily['date']}: " + " · ".join(
+                f"{m} {v['up']}/{v['flat']}/{v['down']} ({v['up_ratio']}%)" for m, v in md_.items()))
+        except Exception as e:
+            fails.append(f"시장 내부 체력: {str(e)[:120]} — 이전 값(날짜 표시) 사용")
         bh_new, new_b = I.append_new(bh, I.breadth_frame(close, volume))
         if len(close) - 1 - HL_LOOKBACK_NEED() < len(new_b):
             raise RuntimeError("빠진 날이 받아 온 주가 창보다 길다 — 씨앗을 다시 만들어야 함")
@@ -183,7 +191,8 @@ def run(save=True, trim_days=0):
     all_dates = [c["dates"][-1] for c in cards + gauges]
     payload = {"meta": {"asof": max(all_dates), "oldest": min(all_dates),
                         "generated": started.strftime("%Y-%m-%d %H:%M KST"), "fails": fails, "basis": basis},
-               "gauges": gauges, "cards": cards, "bands": BANDS}
+               "gauges": gauges, "cards": cards, "bands": BANDS,
+               "breadth_daily": breadth_daily or prev.get("breadth_daily")}
     if save:
         bh.to_csv(DATA / "breadth_hist.csv")
         fh.to_csv(DATA / "fg_hist.csv")
@@ -192,6 +201,23 @@ def run(save=True, trim_days=0):
     for f in fails:
         say(f"  실패: {f}")
     return payload, bh, fh
+
+
+def daily_breadth(close, volume, fdr_panel):
+    """시장별 상승·하락(보통주). 소속 시장·이름은 네이버 전 종목 목록(국내 데일리와 같은 출처)에서
+    가져온다 — 이 목록의 등락률은 16시 이후 시간외 값이 섞이지만 여기서는 소속·이름만 쓴다."""
+    import re
+    from shared.utils import fetch_naver_market_listing
+    market_of = {}
+    for m in ("KOSPI", "KOSDAQ"):
+        lst = fetch_naver_market_listing(m)
+        for code, name in zip(lst["Code"], lst["Name"]):
+            if not re.match(I.PREF_RE, str(name)):
+                market_of[str(code).zfill(6)] = m
+    if len(market_of) < 1500:
+        raise RuntimeError(f"시장 구분 목록이 너무 적다({len(market_of)}종목)")
+    idx_chg = {m: fdr_panel[m].dropna().pct_change() * 100 for m in ("KOSPI", "KOSDAQ") if m in fdr_panel}
+    return I.market_breadth(close, volume, market_of, idx_chg)
 
 
 def slim(item, days=365):
