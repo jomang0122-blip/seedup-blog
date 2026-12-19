@@ -1,7 +1,7 @@
 {
   "meta": {
     "total": 92,
-    "published_count": 63,
+    "published_count": 64,
     "last_updated": "2026-12-19"
   },
   "topics": [
@@ -1393,9 +1393,9 @@
         "과신 편향은 자신의 판단 능력을 과대평가해 분산 없이 소수 종목에 집중 투자하게 만드는 원인이 된다",
         "이런 편향은 없앨 수 없지만, 매매 전 체크리스트와 원칙을 미리 세워두면 감정적 판단의 영향을 줄일 수 있다"
       ],
-      "published": false,
-      "published_at": null,
-      "post_url": null,
+      "published": true,
+      "published_at": "2026-12-19",
+      "post_url": "https://www.seedup-invest.com/2026/12/5-fomo.html",
       "format": "개념정의형"
     },
     {
