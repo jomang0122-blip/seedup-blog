@@ -1,8 +1,8 @@
 {
   "meta": {
     "total": 92,
-    "published_count": 64,
-    "last_updated": "2026-12-19"
+    "published_count": 65,
+    "last_updated": "2026-12-20"
   },
   "topics": [
     {
@@ -1416,9 +1416,9 @@
         "분할 전략은 한 번에 최적의 타이밍을 맞추기 어렵다는 전제에서 출발하며, 완벽한 저점·고점을 찾으려는 시도보다 현실적이다",
         "분할매수는 투자자가 매수 시점·비중을 재량적으로 판단해 나눠 담는 전략인 반면, 적립식 투자(코스트 애버리징)는 시점 판단 없이 정해진 주기마다 기계적으로 매수한다는 점에서 다르다"
       ],
-      "published": false,
-      "published_at": null,
-      "post_url": null,
+      "published": true,
+      "published_at": "2026-12-20",
+      "post_url": "https://www.seedup-invest.com/2026/12/blog-post_20.html",
       "format": "실전가이드형"
     },
     {
