@@ -1,7 +1,7 @@
 {
   "meta": {
     "total": 92,
-    "published_count": 65,
+    "published_count": 66,
     "last_updated": "2026-12-20"
   },
   "topics": [
@@ -1439,9 +1439,9 @@
         "일시불 투자 대비 초기 수익률은 낮을 수 있지만, 변동성이 큰 시기의 심리적 부담을 줄여주는 것이 핵심 장점이다",
         "적립식 투자는 정해진 주기(예: 매월 1일)마다 기계적으로 매수한다는 점에서, 투자자가 매수 시점·비중을 재량적으로 판단하는 분할매수와 구분된다"
       ],
-      "published": false,
-      "published_at": null,
-      "post_url": null,
+      "published": true,
+      "published_at": "2026-12-20",
+      "post_url": "https://www.seedup-invest.com/2026/12/blog-post_665.html",
       "format": "개념정의형"
     },
     {
