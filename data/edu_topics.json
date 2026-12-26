@@ -1,7 +1,7 @@
 {
   "meta": {
     "total": 106,
-    "published_count": 67,
+    "published_count": 68,
     "last_updated": "2026-12-26"
   },
   "topics": [
@@ -1483,9 +1483,9 @@
         "금리 상승기에는 자금조달 비용 증가와 대체투자 매력 감소로 리츠 가격이 하락 압력을 받는 경향이 있다",
         "국내 리츠와 해외(미국 등) 리츠는 편입 자산·배당 주기·세금 처리 방식이 다르므로 구분해서 이해해야 한다"
       ],
-      "published": false,
-      "published_at": null,
-      "post_url": null,
+      "published": true,
+      "published_at": "2026-12-26",
+      "post_url": "https://www.seedup-invest.com/2026/12/reits.html",
       "format": "개념정의형"
     },
     {
