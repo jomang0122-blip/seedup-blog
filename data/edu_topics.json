@@ -1,8 +1,8 @@
 {
   "meta": {
     "total": 106,
-    "published_count": 68,
-    "last_updated": "2026-12-26"
+    "published_count": 69,
+    "last_updated": "2026-12-27"
   },
   "topics": [
     {
@@ -1505,9 +1505,9 @@
         "펀드는 판매사·운용사를 통해 가입하고, ETF는 증권 계좌에서 종목 코드로 바로 매수한다는 절차상 차이가 있다",
         "장기 투자 시 총보수(운용보수+판매보수) 차이가 누적 수익률에 큰 영향을 주므로 반드시 비교해야 한다"
       ],
-      "published": false,
-      "published_at": null,
-      "post_url": null,
+      "published": true,
+      "published_at": "2026-12-27",
+      "post_url": "https://www.seedup-invest.com/2026/12/etf.html",
       "format": "개념정의형"
     },
     {
