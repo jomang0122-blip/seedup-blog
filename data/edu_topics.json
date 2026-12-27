@@ -1,7 +1,7 @@
 {
   "meta": {
     "total": 106,
-    "published_count": 69,
+    "published_count": 70,
     "last_updated": "2026-12-27"
   },
   "topics": [
@@ -1527,9 +1527,9 @@
         "각 자산군은 위험과 기대수익이 다르므로, 하나에 몰아넣기보다 목표·기간·위험감내도에 따라 배분하는 것이 기본 원칙이다",
         "나이·소득·투자기간이 짧을수록 안전자산 비중을 높이고, 길수록 위험자산 비중을 높이는 것이 일반적인 자산배분 가이드다"
       ],
-      "published": false,
-      "published_at": null,
-      "post_url": null,
+      "published": true,
+      "published_at": "2026-12-27",
+      "post_url": "https://www.seedup-invest.com/2026/12/vs-vs.html",
       "format": "개념정의형"
     },
     {
