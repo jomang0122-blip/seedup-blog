@@ -600,5 +600,5 @@ def publish_paused(job: str) -> str:
     except (OSError, ValueError):
         return ""
     if job in cfg.get("paused", []):
-        return cfg.get("reason", "일시 중단")
+        return cfg.get("reasons", {}).get(job) or cfg.get("reason", "일시 중단")
     return ""

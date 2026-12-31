@@ -101,6 +101,14 @@ def save_log(record: dict, result: dict, kst_date: str):
 
 
 def run(dry_run: bool = False, force: bool = False, topic_id: int = None):
+    # 2026-12-31: 클래스 틀 개편 중 예전 틀 큐 글이 나가지 않게 일시 중단 스위치(data/publish_pause.json)를 본다.
+    # force(요일·중복 무시)로도 풀리지 않는다 — cron-job.org가 어떤 입력으로 실행하는지 확인하지 못했기 때문.
+    # 다시 켤 때는 JSON의 paused 목록에서 edu_weekly를 빼고 push.
+    from shared.utils import publish_paused
+    _pause = publish_paused("edu_weekly")
+    if _pause:
+        log(f"[일시 중단] edu_weekly 발행 중단 상태 — 사유: {_pause} (data/publish_pause.json). 발행 없이 정상 종료")
+        return
     kst_now  = datetime.now(KST)
     kst_date = kst_now.strftime("%Y-%m-%d")
     weekday  = kst_now.weekday()  # Mon=0 ... Sat=5, Sun=6
